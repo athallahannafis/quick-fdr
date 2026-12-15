@@ -29,7 +29,47 @@ class QuickFdrApp extends StatelessWidget {
       title: 'Quick FDR',
       debugShowCheckedModeBanner: false,
       theme: RcTheme.themeData,
+      builder: (context, child) => _MobileWidthFrame(child: child),
       home: const _AppNavigator(),
+    );
+  }
+}
+
+/// Keeps the UI at a phone-like width on wide screens (desktop / tablet web).
+/// Applied via [MaterialApp.builder], so every route, dialog and bottom sheet
+/// is constrained too.
+class _MobileWidthFrame extends StatelessWidget {
+  const _MobileWidthFrame({required this.child});
+
+  static const double maxWidth = 480;
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = child ?? const SizedBox.shrink();
+    final isWide = MediaQuery.sizeOf(context).width > maxWidth;
+
+    // Phones / narrow windows: render the app untouched.
+    if (!isWide) return content;
+
+    return ColoredBox(
+      color: RcTheme.backgroundNavy,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: maxWidth),
+          child: ClipRect(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border.symmetric(
+                  vertical: BorderSide(color: Color(0xFF1C2541)),
+                ),
+              ),
+              child: content,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
